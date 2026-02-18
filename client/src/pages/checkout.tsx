@@ -20,6 +20,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 // Import bottle image for summary
 import bottleFront from "@assets/IMG_5742_1771278712453.png";
@@ -111,19 +112,45 @@ export default function CheckoutPage() {
     }
   }, [planId]);
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    // Mock submission
-    console.log(values);
-    
-    toast({
-      title: "Pedido Realizado com Sucesso!",
-      description: `Obrigado, ${values.firstName}. Seu pedido #${Math.floor(Math.random() * 10000)} foi confirmado.`,
-    });
-    
-    // Simulate redirect to success page
-    setTimeout(() => {
-      setLocation("/");
-    }, 3000);
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    try {
+      const response = await apiRequest("POST", "/api/checkout", {
+        planId: selectedPlan.id,
+        paymentMethod: values.paymentMethod,
+        customer: {
+          firstName: values.firstName,
+          lastName: values.lastName,
+          email: values.email,
+          cpf: values.cpf,
+          phone: values.phone,
+        },
+        shipping: {
+          cep: values.cep,
+          address: values.address,
+          number: values.number,
+          complement: values.complement,
+          city: values.city,
+          state: values.state,
+        },
+      });
+
+      const order = await response.json();
+
+      toast({
+        title: "Pedido criado no WooCommerce!",
+        description: `Obrigado, ${values.firstName}. Pedido #${order.number || order.id} recebido com sucesso.`,
+      });
+
+      setTimeout(() => {
+        setLocation("/");
+      }, 3000);
+    } catch (error) {
+      toast({
+        title: "Não foi possível concluir o pedido",
+        description: error instanceof Error ? error.message : "Confira as configurações do WordPress/WooCommerce.",
+        variant: "destructive",
+      });
+    }
   }
 
   return (

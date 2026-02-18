@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { 
   LayoutDashboard, 
   ShoppingBag, 
@@ -30,9 +30,25 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState("dashboard");
+  const [summary, setSummary] = useState<{ grossSales: number; orderCount: number; pendingOrders: number; lowStock: number } | null>(null);
+
+  useEffect(() => {
+    async function loadSummary() {
+      try {
+        const response = await apiRequest("GET", "/api/admin/summary");
+        const data = await response.json();
+        setSummary(data);
+      } catch (_error) {
+        setSummary(null);
+      }
+    }
+
+    loadSummary();
+  }, []);
 
   return (
     <div className="min-h-screen bg-[#f0f0f1] font-sans text-[13px] text-[#3c434a]">
@@ -112,7 +128,7 @@ export default function AdminDashboard() {
 
         {/* Main Content Area */}
         <main className="ml-[160px] flex-1 p-5">
-          {activeTab === "dashboard" && <WPDashboard />}
+          {activeTab === "dashboard" && <WPDashboard summary={summary} />}
           {activeTab === "orders" && <WPOrders />}
           {activeTab === "products" && <WPProducts />}
           {activeTab === "partners" && <WPPartners />}
@@ -147,7 +163,7 @@ function SidebarItem({ icon: Icon, label, active, onClick, hasSubmenu }: any) {
 
 // --- Views (WP Styled) ---
 
-function WPDashboard() {
+function WPDashboard({ summary }: { summary: { grossSales: number; orderCount: number; pendingOrders: number; lowStock: number } | null }) {
   return (
     <div className="max-w-6xl">
       <div className="flex items-center justify-between mb-6">
@@ -188,23 +204,23 @@ function WPDashboard() {
         <WPWidget title="Visão Geral do WooCommerce">
           <div className="grid grid-cols-2 gap-4 text-center py-4">
              <div className="p-4 bg-[#f6f7f7] border border-[#dcdcde]">
-                <div className="text-2xl text-[#1d2327] mb-1 font-normal">R$ 1.250</div>
+                <div className="text-2xl text-[#1d2327] mb-1 font-normal">{summary ? `R$ ${summary.grossSales.toFixed(2)}` : "—"}</div>
                 <div className="text-xs uppercase text-[#646970] font-medium">Vendas Líquidas</div>
              </div>
              <div className="p-4 bg-[#f6f7f7] border border-[#dcdcde]">
-                <div className="text-2xl text-[#1d2327] mb-1 font-normal">15</div>
+                <div className="text-2xl text-[#1d2327] mb-1 font-normal">{summary ? summary.orderCount : "—"}</div>
                 <div className="text-xs uppercase text-[#646970] font-medium">Pedidos</div>
              </div>
           </div>
           <ul className="mt-4 space-y-2 text-[#646970]">
              <li className="flex justify-between border-b border-[#f0f0f1] pb-2">
-               <span className="text-[#2271b1]">Aguardando processamento</span> <span>3</span>
+               <span className="text-[#2271b1]">Aguardando processamento</span> <span>{summary ? summary.pendingOrders : "—"}</span>
              </li>
              <li className="flex justify-between border-b border-[#f0f0f1] pb-2">
                <span className="text-[#2271b1]">Em espera</span> <span>1</span>
              </li>
              <li className="flex justify-between border-b border-[#f0f0f1] pb-2">
-               <span className="text-[#2271b1]">Estoque baixo</span> <span>0</span>
+               <span className="text-[#2271b1]">Estoque baixo</span> <span>{summary ? summary.lowStock : "—"}</span>
              </li>
           </ul>
         </WPWidget>
