@@ -17,6 +17,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 // Import assets
 import bottleSide from "@assets/side_1771299653277.png";
@@ -37,13 +38,21 @@ export default function PartnersPage() {
     resolver: zodResolver(formSchema),
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
-    toast({
-      title: "Solicitação Enviada!",
-      description: "Entraremos em contato em breve para finalizar seu cadastro de parceiro.",
-    });
-    form.reset();
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    try {
+      await apiRequest("POST", "/api/partners", values);
+      toast({
+        title: "Solicitação enviada!",
+        description: "Recebemos seu cadastro e vamos entrar em contato pelo WhatsApp comercial.",
+      });
+      form.reset();
+    } catch (error) {
+      toast({
+        title: "Falha ao enviar cadastro",
+        description: error instanceof Error ? error.message : "Tente novamente em alguns instantes.",
+        variant: "destructive",
+      });
+    }
   }
 
   return (
