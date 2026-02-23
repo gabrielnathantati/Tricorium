@@ -8,6 +8,7 @@ function tricorium_setup(): void
     add_theme_support('title-tag');
     add_theme_support('post-thumbnails');
     add_theme_support('woocommerce');
+    add_theme_support('elementor');
     add_theme_support('html5', ['search-form', 'gallery', 'caption', 'script', 'style']);
 
     register_nav_menus([
@@ -16,6 +17,26 @@ function tricorium_setup(): void
     ]);
 }
 add_action('after_setup_theme', 'tricorium_setup');
+
+function tricorium_register_elementor_locations(): void
+{
+    if (!did_action('elementor/loaded')) {
+        return;
+    }
+
+    if (!class_exists('\Elementor\Plugin')) {
+        return;
+    }
+
+    $elementor_theme_manager = \Elementor\Plugin::$instance->modules_manager->get_modules('theme-builder');
+
+    if (!$elementor_theme_manager) {
+        return;
+    }
+
+    $elementor_theme_manager->register_locations();
+}
+add_action('wp', 'tricorium_register_elementor_locations');
 
 function tricorium_enqueue_assets(): void
 {
