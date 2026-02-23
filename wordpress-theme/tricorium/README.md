@@ -9,6 +9,7 @@ Este diretório contém o tema WordPress da Tricorium pronto para uso com WooCom
 4. Instale/ative o WooCommerce.
 
 ## Configurações recomendadas
+- Compatível com Elementor (Theme Builder / locations registrados automaticamente).
 - Criar página inicial e definir como página estática usando o template padrão (`front-page.php`).
 - Criar página "Parceiros" e atribuir o template **Parceiros**.
 - Definir IDs de produto em:
